@@ -1,0 +1,33 @@
+<group name="local,waf,modsecurity,">
+
+  <rule id="100110" level="3">
+    <decoded_as>modsecurity-docker-audit</decoded_as>
+    <description>WAF rule matched: CRS $(modsecurity.rule_id) - $(modsecurity.message)</description>
+    <group>waf,modsecurity,owasp_crs,</group>
+  </rule>
+
+  <rule id="100111" level="10">
+    <if_sid>100110</if_sid>
+    <field name="modsecurity.rule_id" type="pcre2">^942[0-9]+$</field>
+    <description>WAF detected SQL injection: CRS $(modsecurity.rule_id) | Source $(srcip) | URI $(url)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>waf,modsecurity,owasp_crs,web,attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100112" level="12">
+    <if_sid>100110</if_sid>
+    <field name="modsecurity.interrupted">true</field>
+    <description>WAF blocked malicious request: CRS $(modsecurity.rule_id) | Source $(srcip) | URI $(url)</description>
+    <group>waf,modsecurity,blocked,</group>
+  </rule>
+
+  <rule id="100113" level="10">
+    <if_sid>100110</if_sid>
+    <field name="modsecurity.rule_id" type="pcre2">^941[0-9]+$</field>
+    <description>WAF detected XSS attempt: CRS $(modsecurity.rule_id) | Source $(srcip) | URI $(url)</description>
+    <group>waf,modsecurity,owasp_crs,web,attack,xss,</group>
+  </rule>
+
+</group>

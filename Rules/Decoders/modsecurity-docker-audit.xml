@@ -1,0 +1,22 @@
+<decoder name="modsecurity-docker-audit">
+  <parent>json</parent>
+  <use_own_name>true</use_own_name>
+
+  <prematch offset="after_parent" type="pcre2">
+    ^log":"\{\\"transaction\\":\{.*?\\"messages\\":\[\{
+  </prematch>
+
+  <regex offset="after_parent" type="pcre2">
+    ^log":"\{\\"transaction\\":\{\\"client_ip\\":\\"(.+?)\\",.*?\\"is_interrupted\\":(true|false),.*?\\"request\\":\{\\"method\\":\\"(.+?)\\",.*?\\"uri\\":\\"(.+?)\\",.*?\\"secrules_engine\\":\\"(.+?)\\",.*?\\"messages\\":\[\{\\"message\\":\\"(.+?)\\",.*?\\"ruleId\\":\\"([0-9]+)\\"
+  </regex>
+
+  <order>
+    srcip,
+    modsecurity.interrupted,
+    protocol,
+    url,
+    modsecurity.engine,
+    modsecurity.message,
+    modsecurity.rule_id
+  </order>
+</decoder>
